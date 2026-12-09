@@ -163,7 +163,7 @@
       ...a.options.map((o) => el("div", { class: "opt" }, el("b", { text: o.market }), el("div", { text: `${t("why")}: ${o.why}` }), el("div", { class: "caution", text: `${t("caution")}: ${o.caution}` }))),
       a.check_before_selling?.length ? el("div", {}, el("b", { text: t("checks") }), el("ul", {}, a.check_before_selling.map((c) => el("li", { text: c })))) : null,
       adv.note ? el("p", { class: "hint", text: adv.note }) : null,
-      el("div", { class: "row" }, el("button", { type: "button", class: "btn btn-ghost btn-small", text: "🔊 " + t("listen"), onclick: () => speak(speakText) })),
+      el("div", { class: "row" }, el("button", { type: "button", class: "btn btn-ghost btn-small", text: t("listen"), onclick: () => speak(speakText) })),
       el("p", { class: "hint", text: t("disclaimer") }));
   }
 
@@ -257,9 +257,18 @@
   }
   function speak(text) {
     if (!("speechSynthesis" in window)) return;
-    if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; }
+    if (speechSynthesis.speaking) { speechSynthesis.cancel(); state.speaking = false; return; }
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = { en: "en-IN", hi: "hi-IN", mr: "mr-IN" }[state.lang];
+    const locale = { en: "en-IN", hi: "hi-IN", mr: "mr-IN" }[state.lang] || "en-IN";
+    u.lang = locale;
+    const voices = speechSynthesis.getVoices();
+    const prefix = locale.split("-")[0];
+    const match = voices.find((v) => v.lang.toLowerCase() === locale.toLowerCase())
+      || voices.find((v) => v.lang.toLowerCase().startsWith(prefix))
+      || (state.lang === "mr" ? voices.find((v) => v.lang.toLowerCase().startsWith("hi")) : null);
+    if (match) u.voice = match;
+    state.speaking = true;
+    u.onend = u.onerror = () => { state.speaking = false; };
     speechSynthesis.speak(u);
   }
 
