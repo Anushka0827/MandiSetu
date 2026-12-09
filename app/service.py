@@ -44,6 +44,67 @@ def confidence(mode: str, age_days: int, spread_pct: float) -> str:
     return "low"
 
 
+def _build_market_option(
+    rec: Any,
+    market: dict[str, Any],
+    commodity: dict[str, Any],
+    origin: dict[str, Any],
+    quantity_qtl: float,
+    assumptions: Assumptions,
+    mode: str,
+    today: date,
+) -> dict[str, Any]:
+    """Compute transport, net realization scenarios, and metadata for one market."""
+    dist = markets.road_distance_km(origin, market)
+    plan = transport_plan(quantity_qtl, dist, assumptions.transport_rate_multiplier)
+    scenarios = {
+        label: net_per_quintal(price, commodity, dist, plan["per_qtl"], assumptions)
+        for label, price in (("low", rec.min_price), ("base", rec.modal_price), ("high", rec.max_price))
+    }
+    age = max((today - rec.arrival_date).days, 0)
+    spread = round((rec.max_price - rec.min_price) / rec.modal_price * 100, 1)
+    base = scenarios["base"]
+    return {
+        "market_id": market["id"],
+        "market": market["name"],
+        "state": market["state"],
+        "distance_km": dist,
+        "transport": plan,
+        "price": {
+            "min": rec.min_price,
+            "modal": rec.modal_price,
+            "max": rec.max_price,
+            "unit": rec.unit,
+            "grade": rec.grade or "n/a",
+            "variety": rec.variety or "n/a",
+            "arrival_date": rec.arrival_date.isoformat(),
+            "source": rec.source,
+            "verified": rec.verified,
+        },
+        "age_days": age,
+        "spread_pct": spread,
+        "confidence": confidence(mode, age, spread),
+        "net_per_qtl": {k: v["net"] for k, v in scenarios.items()},
+        "net_total_base": round(base["net"] * quantity_qtl, 2),
+        "breakdown": {k: v for k, v in base.items() if k not in ("net",)},
+    }
+
+
+def _rank_options(options: list[dict[str, Any]]) -> None:
+    """Sort options by base net realization and annotate net vs. headline ranks."""
+    options.sort(key=lambda o: o["net_per_qtl"]["base"], reverse=True)
+    if not options:
+        return
+    best = options[0]["net_per_qtl"]["base"]
+    for rank, opt in enumerate(options, start=1):
+        opt["rank"] = rank
+        opt["net_gap_vs_best"] = round(best - opt["net_per_qtl"]["base"], 2)
+        opt["headline_rank"] = 0
+    # Headline-price rank shows farmers why "highest price" can mislead
+    for rank, opt in enumerate(sorted(options, key=lambda o: o["price"]["modal"], reverse=True), start=1):
+        opt["headline_rank"] = rank
+
+
 async def compare(store: PriceStore, req: CompareRequest, today: date | None = None) -> dict[str, Any]:
     commodity = COMMODITIES.get(req.commodity)
     origin = markets.get_location(req.origin_id)
@@ -60,53 +121,9 @@ async def compare(store: PriceStore, req: CompareRequest, today: date | None = N
         if market is None:
             skipped += 1
             continue
-        dist = markets.road_distance_km(origin, market)
-        plan = transport_plan(req.quantity_qtl, dist, assumptions.transport_rate_multiplier)
-        scenarios = {
-            label: net_per_quintal(price, commodity, dist, plan["per_qtl"], assumptions)
-            for label, price in (("low", rec.min_price), ("base", rec.modal_price), ("high", rec.max_price))
-        }
-        age = max((today - rec.arrival_date).days, 0)
-        spread = round((rec.max_price - rec.min_price) / rec.modal_price * 100, 1)
-        base = scenarios["base"]
-        options.append(
-            {
-                "market_id": market["id"],
-                "market": market["name"],
-                "state": market["state"],
-                "distance_km": dist,
-                "transport": plan,
-                "price": {
-                    "min": rec.min_price,
-                    "modal": rec.modal_price,
-                    "max": rec.max_price,
-                    "unit": rec.unit,
-                    "grade": rec.grade or "n/a",
-                    "variety": rec.variety or "n/a",
-                    "arrival_date": rec.arrival_date.isoformat(),
-                    "source": rec.source,
-                    "verified": rec.verified,
-                },
-                "age_days": age,
-                "spread_pct": spread,
-                "confidence": confidence(mode, age, spread),
-                "net_per_qtl": {k: v["net"] for k, v in scenarios.items()},
-                "net_total_base": round(base["net"] * req.quantity_qtl, 2),
-                "breakdown": {k: v for k, v in base.items() if k not in ("net",)},
-            }
-        )
+        options.append(_build_market_option(rec, market, commodity, origin, req.quantity_qtl, assumptions, mode, today))
 
-    options.sort(key=lambda o: o["net_per_qtl"]["base"], reverse=True)
-    if options:
-        best = options[0]["net_per_qtl"]["base"]
-        for rank, opt in enumerate(options, start=1):
-            opt["rank"] = rank
-            opt["net_gap_vs_best"] = round(best - opt["net_per_qtl"]["base"], 2)
-            # headline-price rank shows farmers why "highest price" can mislead
-            opt["headline_rank"] = 0
-        by_headline = sorted(options, key=lambda o: o["price"]["modal"], reverse=True)
-        for rank, opt in enumerate(by_headline, start=1):
-            opt["headline_rank"] = rank
+    _rank_options(options)
 
     return {
         "commodity": req.commodity,

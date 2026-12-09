@@ -36,6 +36,30 @@ SECURITY_HEADERS = {
 }
 
 
+def _configure_middleware(app: FastAPI, rate_limit_per_minute: int) -> None:
+    """Attach gzip compression, per-IP API rate limiting, and security headers."""
+    app.add_middleware(GZipMiddleware, minimum_size=800)
+    hits: dict[str, deque[float]] = defaultdict(deque)
+
+    @app.middleware("http")
+    async def guard(request: Request, call_next):
+        if request.url.path.startswith("/api/"):
+            ip = request.client.host if request.client else "unknown"
+            now = time.monotonic()
+            window = hits[ip]
+            while window and now - window[0] > 60:
+                window.popleft()
+            if len(window) >= rate_limit_per_minute:
+                return JSONResponse({"detail": "Too many requests. Please wait a minute."}, status_code=429)
+            window.append(now)
+        response = await call_next(request)
+        for key, value in SECURITY_HEADERS.items():
+            response.headers.setdefault(key, value)
+        if request.url.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
+
 def create_app() -> FastAPI:
     settings = get_settings()
 
@@ -48,26 +72,7 @@ def create_app() -> FastAPI:
     app = FastAPI(title="MANDISETU", version="1.0.0", lifespan=lifespan, docs_url="/api/docs", redoc_url=None)
     app.state.store = PriceStore(settings)
     app.state.orders = OrderBook(settings.max_orders)
-    app.add_middleware(GZipMiddleware, minimum_size=800)
-    hits: dict[str, deque[float]] = defaultdict(deque)
-
-    @app.middleware("http")
-    async def guard(request: Request, call_next):
-        if request.url.path.startswith("/api/"):
-            ip = request.client.host if request.client else "unknown"
-            now = time.monotonic()
-            window = hits[ip]
-            while window and now - window[0] > 60:
-                window.popleft()
-            if len(window) >= settings.rate_limit_per_minute:
-                return JSONResponse({"detail": "Too many requests. Please wait a minute."}, status_code=429)
-            window.append(now)
-        response = await call_next(request)
-        for key, value in SECURITY_HEADERS.items():
-            response.headers.setdefault(key, value)
-        if request.url.path.startswith("/api/"):
-            response.headers["Cache-Control"] = "no-store"
-        return response
+    _configure_middleware(app, settings.rate_limit_per_minute)
 
     @app.get("/healthz")
     async def healthz() -> dict[str, str]:
