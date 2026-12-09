@@ -41,6 +41,22 @@ A higher mandi price does not always mean higher earnings. Without accounting fo
 
 ## Architecture
 
+```mermaid
+flowchart LR
+  User["Farmer / Browser (EN, HI, MR + Voice)"] --> Landing["GET / (landing.html)"]
+  User --> AppUI["GET /app (index.html + app.js)"]
+  AppUI --> API["FastAPI (app/main.py via api/index.py)"]
+  API --> Compare["service.py + costs.py"]
+  API --> Pool["pooling.py"]
+  API --> Orders["orders.py (OrderBook)"]
+  API --> Advice["insights.py (Number-Grounded)"]
+  Compare --> Prices["data_sources.py (PriceStore)"]
+  Prices -->|Live key| Agmarknet["Agmarknet (data.gov.in)"]
+  Prices -->|Fallback| Sample["data/sample_prices.json"]
+  Advice -->|GEMINI_API_KEY| Gemini["Google Gemini"]
+  Advice -->|Fallback| Rules["Rule-Based Summary"]
+```
+
 - `GET /` — Farmer-friendly landing page (`app/static/landing.html`, `landing.js`)
 - `GET /app` — Working MANDISETU application (`app/static/index.html`, `app.js`, `i18n.js`)
 - `GET /api/meta` — Supported commodities, origins, markets, and configuration flags
