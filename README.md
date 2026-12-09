@@ -51,7 +51,7 @@ flowchart LR
   API --> Orders["orders.py (OrderBook)"]
   API --> Advice["insights.py (Number-Grounded)"]
   Compare --> Prices["data_sources.py (PriceStore)"]
-  Prices -->|Live key| Agmarknet["Agmarknet (data.gov.in)"]
+  Prices -->|DATA_GOV_IN_API_KEY| Agmarknet["data.gov.in Agmarknet API"]
   Prices -->|Fallback| Sample["data/sample_prices.json"]
   Advice -->|GEMINI_API_KEY| Gemini["Google Gemini"]
   Advice -->|Fallback| Rules["Rule-Based Summary"]
