@@ -7,7 +7,7 @@
   const safeGet = (k, d) => { try { return localStorage.getItem(k) || d; } catch { return d; } };
   const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } };
 
-  const state = { lang: safeGet("ms_lang", "en"), crop: "onion", meta: null, last: null, shown: 6, speaking: false };
+  const state = { lang: safeGet("ms_lang", "en"), crop: "onion", meta: null, pricesSummary: null, last: null, shown: 6, speaking: false };
   if (!window.I18N[state.lang]) state.lang = "en";
 
   const t = (key, vars = {}) => {
@@ -40,6 +40,7 @@
 
   /* ---------- static text / language ---------- */
   function applyLang() {
+    if ("speechSynthesis" in window) { window.speechSynthesis.cancel(); state.speaking = false; }
     document.documentElement.lang = state.lang;
     $$("[data-i18n]").forEach((n) => { n.textContent = t(n.dataset.i18n); });
     $("#lang").value = state.lang;
@@ -56,9 +57,19 @@
 
   function renderChips() {
     const box = $("#chips");
-    box.replaceChildren(...state.meta.commodities.map((c) =>
-      el("button", { type: "button", class: "chip", "aria-pressed": String(c.slug === state.crop), text: c.name[state.lang],
-        onclick: () => { state.crop = c.slug; renderChips(); } })));
+    box.replaceChildren(...state.meta.commodities.map((c) => {
+      const s = state.pricesSummary?.[c.slug];
+      const priceEl = s?.available
+        ? el("span", { class: "chip-price", text: `₹${fmt(s.modal_price)}/qtl` })
+        : el("span", { class: "chip-meta", text: t("price_unavail") });
+      const metaEl = s?.available
+        ? el("span", { class: "chip-meta", text: `${s.market} (${s.district}) · ${s.arrival_date} · ${s.verified ? t("verified") : t("sample")}` })
+        : null;
+      return el("button", {
+        type: "button", class: "chip", "aria-pressed": String(c.slug === state.crop),
+        onclick: () => { state.crop = c.slug; renderChips(); }
+      }, el("span", { class: "chip-name", text: c.name[state.lang] }), priceEl, metaEl);
+    }));
   }
 
   function fillSelects() {
@@ -156,6 +167,32 @@
       el("p", { class: "hint", text: t("disclaimer") }));
   }
 
+  function verdictCard(best) {
+    const srcLabel = best.price.verified ? t("verified") : t("sample");
+    return el("section", { class: "card verdict", "aria-labelledby": "verdict-h" },
+      el("span", { class: "pill pill-live", text: t("verdict_badge") }),
+      el("h3", { id: "verdict-h", text: t("verdict_may_offer", { m: best.market }) }),
+      el("ul", {},
+        el("li", { text: t("verdict_r1", { t: fmt(best.breakdown.transport) }) }),
+        el("li", { text: t("verdict_r2", { n: fmt(best.net_per_qtl.base) }) }),
+        el("li", { text: t("verdict_r3", { p: fmt(best.price.modal), s: srcLabel }) })),
+      el("p", { class: "hint", text: t("verdict_cond") }));
+  }
+
+  function netComparisonChart(cmp) {
+    const maxNet = Math.max(...cmp.options.map((o) => o.net_per_qtl.base), 1);
+    return el("section", { class: "card chart-card", "aria-label": t("chart_net_title") },
+      el("h3", { text: t("chart_net_title") }),
+      el("div", { class: "bar-chart" }, cmp.options.slice(0, 6).map((o, idx) => {
+        const pct = Math.max(4, Math.round((o.net_per_qtl.base / maxNet) * 100));
+        return el("div", { class: "bc-row" },
+          el("span", { text: `#${o.rank} ${o.market}` }),
+          el("div", { class: "bc-track", role: "img", "aria-label": `${o.market}: ₹${fmt(o.net_per_qtl.base)}/qtl` },
+            el("div", { class: `bc-fill ${idx === 0 ? "is-best" : ""}`, style: `width:${pct}%` })),
+          el("span", { class: "bc-val", text: `₹${fmt(o.net_per_qtl.base)}` }));
+      })));
+  }
+
   function renderResults(cmp, adv) {
     const box = $("#results");
     if (!cmp.options.length) { box.replaceChildren(el("p", { class: "card", text: t("err_generic") })); return; }
@@ -172,7 +209,7 @@
     const assume = el("details", { class: "card" }, el("summary", { class: "assume", text: t("assumptions") }),
       el("p", { class: "hint", text: `${t("a_comm")}: ${a.commission_pct} · ${t("b_market_fee")}: ${a.market_fee_pct}% · ${t("b_hamali")}: ₹${a.hamali_per_qtl}/q · ${t("a_delay")}: ${a.payment_delay_days} · ${t("b_shrinkage")}: ${a.shrink_pct_per_24h}%/24h · ×${a.transport_rate_multiplier}` }),
       cmp.skipped_markets_without_location ? el("p", { class: "hint", text: t("skipped", { n: cmp.skipped_markets_without_location }) }) : null);
-    box.replaceChildren(strip, adviceCard(adv) ?? el("p", { class: "hint", text: t("loading") }), ...shown.map((o) => optionCard(o, cmp)), more, assume);
+    box.replaceChildren(strip, verdictCard(best), netComparisonChart(cmp), adviceCard(adv) ?? el("p", { class: "hint", text: t("loading") }), ...shown.map((o) => optionCard(o, cmp)), more, assume);
   }
 
   async function onCompare(e) {
@@ -309,8 +346,9 @@
 
   /* ---------- boot ---------- */
   async function boot() {
-    state.meta = await api("/api/meta");
+    [state.meta, state.pricesSummary] = await Promise.all([api("/api/meta"), api("/api/prices/summary").catch(() => ({}))]);
     initTabs(); initVoice();
+    window.addEventListener("pagehide", () => { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); });
     $("#lang").addEventListener("change", (e) => { state.lang = e.target.value; safeSet("ms_lang", state.lang); applyLang(); });
     $("#form").addEventListener("submit", onCompare);
     $("#add-member").addEventListener("click", () => { if (members.length < 25) { members.push({ name: "", qty: 10, grade: "A" }); renderMembers(); } });

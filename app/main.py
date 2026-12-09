@@ -10,7 +10,7 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import markets, pooling
@@ -144,6 +144,38 @@ def create_app() -> FastAPI:
         except OrderError as exc:
             code = 404 if "not found" in str(exc) else 409
             raise HTTPException(status_code=code, detail=str(exc)) from exc
+
+    @app.get("/api/prices/summary")
+    async def prices_summary(request: Request) -> dict[str, Any]:
+        summary: dict[str, Any] = {}
+        for slug in COMMODITIES:
+            records, mode = await request.app.state.store.get_prices(slug)
+            if not records:
+                summary[slug] = {"available": False, "mode": mode}
+                continue
+            latest = max(records, key=lambda r: r.arrival_date)
+            m = markets.find_market(latest.market)
+            summary[slug] = {
+                "available": True,
+                "mode": mode,
+                "modal_price": latest.modal_price,
+                "min_price": latest.min_price,
+                "max_price": latest.max_price,
+                "market": latest.market,
+                "district": m["district"] if m else latest.state,
+                "arrival_date": latest.arrival_date.isoformat(),
+                "source": latest.source,
+                "verified": latest.verified,
+            }
+        return summary
+
+    @app.get("/")
+    async def landing_page() -> FileResponse:
+        return FileResponse(STATIC_DIR / "landing.html")
+
+    @app.get("/app")
+    async def app_page() -> FileResponse:
+        return FileResponse(STATIC_DIR / "index.html")
 
     app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
     return app
