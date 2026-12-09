@@ -46,6 +46,8 @@ def create_app() -> FastAPI:
         yield
 
     app = FastAPI(title="MANDISETU", version="1.0.0", lifespan=lifespan, docs_url="/api/docs", redoc_url=None)
+    app.state.store = PriceStore(settings)
+    app.state.orders = OrderBook(settings.max_orders)
     app.add_middleware(GZipMiddleware, minimum_size=800)
     hits: dict[str, deque[float]] = defaultdict(deque)
 
