@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MANDISETU - Know what you will really keep</title>
+  <meta name="description" content="Compare mandi prices after transport, commission and spoilage. Pool produce with your FPO. Track every sale.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap top-row">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">म</span>
+        <div>
+          <h1>MANDISETU</h1>
+          <p class="tag" data-i18n="tagline">Know what you will really keep</p>
+        </div>
+      </div>
+      <div class="top-tools">
+        <span id="mode-pill" class="pill pill-sample" role="status"></span>
+        <label class="lang">
+          <span class="sr" data-i18n="language">Language</span>
+          <select id="lang" aria-label="Language">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+            <option value="mr">मराठी</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button role="tab" id="t-compare" aria-controls="p-compare" aria-selected="true" data-i18n="tab_compare">Where to sell</button>
+      <button role="tab" id="t-pool" aria-controls="p-pool" aria-selected="false" tabindex="-1" data-i18n="tab_pool">Sell together</button>
+      <button role="tab" id="t-orders" aria-controls="p-orders" aria-selected="false" tabindex="-1" data-i18n="tab_orders">Buyers &amp; orders</button>
+    </nav>
+
+    <!-- COMPARE -->
+    <section id="p-compare" role="tabpanel" aria-labelledby="t-compare">
+      <form id="form" class="card form" novalidate>
+        <fieldset>
+          <legend data-i18n="crop_q">What are you selling?</legend>
+          <div id="chips" class="chips"></div>
+          <button type="button" id="mic" class="btn btn-ghost" hidden>
+            <span aria-hidden="true">🎤</span> <span data-i18n="speak">Say the crop name</span>
+          </button>
+          <p id="mic-note" class="hint" role="status"></p>
+        </fieldset>
+        <div class="grid2">
+          <label class="field">
+            <span data-i18n="qty">How much (quintals)?</span>
+            <input id="qty" type="number" inputmode="decimal" min="1" max="5000" step="1" value="30" required>
+            <small data-i18n="qty_help">1 quintal = 100 kg</small>
+          </label>
+          <label class="field">
+            <span data-i18n="from">Where are you?</span>
+            <select id="origin" required></select>
+          </label>
+        </div>
+        <details class="assume">
+          <summary data-i18n="assume_edit">Change cost assumptions</summary>
+          <div class="grid3">
+            <label class="field"><span data-i18n="a_comm">Commission %</span><input id="a-comm" type="number" min="0" max="15" step="0.5" placeholder="auto"></label>
+            <label class="field"><span data-i18n="a_delay">Days to get paid</span><input id="a-delay" type="number" min="0" max="60" step="1" placeholder="1"></label>
+            <label class="field"><span data-i18n="a_truck">Transport cost x</span><input id="a-truck" type="number" min="0.5" max="2" step="0.1" placeholder="1.0"></label>
+          </div>
+        </details>
+        <button class="btn btn-primary" type="submit" data-i18n="go">Compare markets</button>
+        <p id="form-error" class="error" role="alert"></p>
+      </form>
+
+      <div id="results" aria-live="polite"></div>
+    </section>
+
+    <!-- POOL -->
+    <section id="p-pool" role="tabpanel" aria-labelledby="t-pool" hidden>
+      <div class="card">
+        <h2 data-i18n="pool_title">Sell together with your FPO</h2>
+        <p class="hint" data-i18n="pool_intro">A small load on a small vehicle costs far more per quintal. See what each member keeps when you fill one truck together.</p>
+        <div class="grid2">
+          <label class="field"><span data-i18n="pool_market">Selling market</span><select id="pool-market"></select></label>
+          <label class="field"><span data-i18n="from">Where are you?</span><select id="pool-origin"></select></label>
+        </div>
+        <div id="members"></div>
+        <div class="row">
+          <button type="button" id="add-member" class="btn btn-ghost" data-i18n="add_member">+ Add member</button>
+          <button type="button" id="run-pool" class="btn btn-primary" data-i18n="pool_go">Calculate pooled sale</button>
+        </div>
+        <p id="pool-error" class="error" role="alert"></p>
+      </div>
+      <div id="pool-out" aria-live="polite"></div>
+    </section>
+
+    <!-- ORDERS -->
+    <section id="p-orders" role="tabpanel" aria-labelledby="t-orders" hidden>
+      <div class="card">
+        <h2 data-i18n="buyers_title">Buyers (demo directory)</h2>
+        <p class="hint" data-i18n="buyers_note">Demo data. In a real rollout, GSTIN and APMC licence would be checked against official registries.</p>
+        <div id="buyers" class="stack"></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="orders_title">Your selling requests</h2>
+        <div id="orders" class="stack"></div>
+        <p id="orders-empty" class="hint" data-i18n="orders_empty">No requests yet. Create one from the Where to sell tab.</p>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p data-i18n="foot1">Prices shown as VERIFIED come from the government Agmarknet report. Net amounts and AI text are estimates and suggestions, never guarantees.</p>
+    </footer>
+  </main>
+
+  <script src="/i18n.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

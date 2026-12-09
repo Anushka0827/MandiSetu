@@ -1,0 +1,77 @@
+{
+ "_note": "DEMO buyer directory. Real verification needs GST portal + APMC licence lookups.",
+ "buyers": [
+  {
+   "id": "b1",
+   "name": "Shree Ganesh Traders (demo)",
+   "type": "APMC trader",
+   "market_id": "pune",
+   "commodities": [
+    "onion",
+    "potato",
+    "tomato"
+   ],
+   "gstin": "27ABCDE1234F1Z5",
+   "apmc_licence": "DEMO-PUN-0142",
+   "payment_terms_days": 2,
+   "completed_deals_demo": 48
+  },
+  {
+   "id": "b2",
+   "name": "Nashik Agro Exports (demo)",
+   "type": "Exporter",
+   "market_id": "lasalgaon",
+   "commodities": [
+    "onion",
+    "pomegranate"
+   ],
+   "gstin": "27PQRSX9876L1Z2",
+   "apmc_licence": "DEMO-NSK-0307",
+   "payment_terms_days": 7,
+   "completed_deals_demo": 31
+  },
+  {
+   "id": "b3",
+   "name": "Vashi Fresh Mart (demo)",
+   "type": "Wholesaler",
+   "market_id": "vashi",
+   "commodities": [
+    "tomato",
+    "onion",
+    "potato",
+    "pomegranate"
+   ],
+   "gstin": "27LMNOP5555K1Z9",
+   "apmc_licence": "DEMO-VSH-0991",
+   "payment_terms_days": 3,
+   "completed_deals_demo": 77
+  },
+  {
+   "id": "b4",
+   "name": "Latur Soya Processors (demo)",
+   "type": "Processor",
+   "market_id": "latur",
+   "commodities": [
+    "soyabean"
+   ],
+   "gstin": "27ZZZZZ0000A1Z1",
+   "apmc_licence": "",
+   "payment_terms_days": 5,
+   "completed_deals_demo": 12
+  },
+  {
+   "id": "b5",
+   "name": "Indore Grain House (demo)",
+   "type": "Wholesaler",
+   "market_id": "indore",
+   "commodities": [
+    "wheat",
+    "soyabean"
+   ],
+   "gstin": "23ABCDE1234F1Z5",
+   "apmc_licence": "DEMO-IND-0555",
+   "payment_terms_days": 4,
+   "completed_deals_demo": 60
+  }
+ ]
+}

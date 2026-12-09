@@ -1,0 +1,237 @@
+{
+ "markets": [
+  {
+   "id": "pune",
+   "name": "Pune",
+   "state": "Maharashtra",
+   "lat": 18.5204,
+   "lng": 73.8567,
+   "aliases": []
+  },
+  {
+   "id": "lasalgaon",
+   "name": "Lasalgaon",
+   "state": "Maharashtra",
+   "lat": 20.14,
+   "lng": 74.24,
+   "aliases": [
+    "Lasalgaon(Niphad)"
+   ]
+  },
+  {
+   "id": "nashik",
+   "name": "Nashik",
+   "state": "Maharashtra",
+   "lat": 19.9975,
+   "lng": 73.7898,
+   "aliases": []
+  },
+  {
+   "id": "pimpalgaon",
+   "name": "Pimpalgaon Baswant",
+   "state": "Maharashtra",
+   "lat": 20.17,
+   "lng": 73.98,
+   "aliases": [
+    "Pimpalgaon(Baswant)"
+   ]
+  },
+  {
+   "id": "vashi",
+   "name": "Mumbai (Vashi APMC)",
+   "state": "Maharashtra",
+   "lat": 19.077,
+   "lng": 72.999,
+   "aliases": [
+    "Vashi",
+    "Mumbai"
+   ]
+  },
+  {
+   "id": "nagpur",
+   "name": "Nagpur",
+   "state": "Maharashtra",
+   "lat": 21.1458,
+   "lng": 79.0882,
+   "aliases": []
+  },
+  {
+   "id": "kolhapur",
+   "name": "Kolhapur",
+   "state": "Maharashtra",
+   "lat": 16.705,
+   "lng": 74.2433,
+   "aliases": []
+  },
+  {
+   "id": "solapur",
+   "name": "Solapur",
+   "state": "Maharashtra",
+   "lat": 17.6599,
+   "lng": 75.9064,
+   "aliases": []
+  },
+  {
+   "id": "ahmednagar",
+   "name": "Ahmednagar",
+   "state": "Maharashtra",
+   "lat": 19.0948,
+   "lng": 74.748,
+   "aliases": [
+    "Ahilyanagar"
+   ]
+  },
+  {
+   "id": "satara",
+   "name": "Satara",
+   "state": "Maharashtra",
+   "lat": 17.6805,
+   "lng": 74.0183,
+   "aliases": []
+  },
+  {
+   "id": "latur",
+   "name": "Latur",
+   "state": "Maharashtra",
+   "lat": 18.4088,
+   "lng": 76.5604,
+   "aliases": []
+  },
+  {
+   "id": "sambhajinagar",
+   "name": "Chh. Sambhajinagar",
+   "state": "Maharashtra",
+   "lat": 19.8762,
+   "lng": 75.3433,
+   "aliases": [
+    "Aurangabad"
+   ]
+  },
+  {
+   "id": "sangli",
+   "name": "Sangli",
+   "state": "Maharashtra",
+   "lat": 16.8524,
+   "lng": 74.5815,
+   "aliases": []
+  },
+  {
+   "id": "jalgaon",
+   "name": "Jalgaon",
+   "state": "Maharashtra",
+   "lat": 21.0077,
+   "lng": 75.5626,
+   "aliases": []
+  },
+  {
+   "id": "indore",
+   "name": "Indore",
+   "state": "Madhya Pradesh",
+   "lat": 22.7196,
+   "lng": 75.8577,
+   "aliases": []
+  },
+  {
+   "id": "ahmedabad",
+   "name": "Ahmedabad",
+   "state": "Gujarat",
+   "lat": 23.0225,
+   "lng": 72.5714,
+   "aliases": []
+  },
+  {
+   "id": "hyderabad",
+   "name": "Hyderabad",
+   "state": "Telangana",
+   "lat": 17.385,
+   "lng": 78.4867,
+   "aliases": []
+  },
+  {
+   "id": "bengaluru",
+   "name": "Bengaluru",
+   "state": "Karnataka",
+   "lat": 12.9716,
+   "lng": 77.5946,
+   "aliases": [
+    "Bangalore"
+   ]
+  },
+  {
+   "id": "delhi",
+   "name": "Delhi (Azadpur)",
+   "state": "Delhi",
+   "lat": 28.7041,
+   "lng": 77.1025,
+   "aliases": [
+    "Azadpur"
+   ]
+  }
+ ],
+ "origins": [
+  {
+   "id": "baramati",
+   "name": "Baramati",
+   "state": "Maharashtra",
+   "lat": 18.15,
+   "lng": 74.58,
+   "aliases": []
+  },
+  {
+   "id": "junnar",
+   "name": "Junnar",
+   "state": "Maharashtra",
+   "lat": 19.21,
+   "lng": 73.88,
+   "aliases": []
+  },
+  {
+   "id": "niphad",
+   "name": "Niphad",
+   "state": "Maharashtra",
+   "lat": 20.08,
+   "lng": 74.11,
+   "aliases": []
+  },
+  {
+   "id": "sinnar",
+   "name": "Sinnar",
+   "state": "Maharashtra",
+   "lat": 19.85,
+   "lng": 74.0,
+   "aliases": []
+  },
+  {
+   "id": "pandharpur",
+   "name": "Pandharpur",
+   "state": "Maharashtra",
+   "lat": 17.68,
+   "lng": 75.33,
+   "aliases": []
+  },
+  {
+   "id": "karad",
+   "name": "Karad",
+   "state": "Maharashtra",
+   "lat": 17.29,
+   "lng": 74.18,
+   "aliases": []
+  },
+  {
+   "id": "beed",
+   "name": "Beed",
+   "state": "Maharashtra",
+   "lat": 18.99,
+   "lng": 75.76,
+   "aliases": []
+  },
+  {
+   "id": "akola",
+   "name": "Akola",
+   "state": "Maharashtra",
+   "lat": 20.71,
+   "lng": 77.0,
+   "aliases": []
+  }
+ ]
+}
